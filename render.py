@@ -2,10 +2,12 @@
 """Render entry.png: Saturday 28 November 2026 world news in one image.
 
 Deterministic, offline, Pillow only. Draws a broadsheet front page:
-masthead, key numbers, three lead panels, eight story cards, a world
-map with numbered pins, a UTC timeline, a date-check box, and 27
-briefs. Every story is dated to 28 November 2026 and carries a named
-source; one-sided accounts are labelled CLAIM.
+masthead, key numbers, three lead panels, ten story cards, a world
+map with numbered pins, a UTC timeline, a date-check box, and 25
+briefs. The story set follows the official 28 November 2026 edition
+(32 stories) plus six verified extras; every story is dated to the
+day and carries a named source; one-sided accounts are labelled
+CLAIM.
 """
 from PIL import Image, ImageDraw, ImageFont
 
@@ -101,7 +103,7 @@ def pic_blast(x, y, w, h):
     pts = []
     import math
     for i in range(16):
-        r = 26 if i % 2 == 0 else 11
+        r = min(26, w * 0.30) if i % 2 == 0 else min(11, w * 0.13)
         a = i * math.pi / 8
         pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
     d.polygon(pts, fill=(232, 84, 40))
@@ -131,19 +133,20 @@ def pic_ballot(x, y, w, h):
     for i, c in enumerate([(46, 140, 90), (220, 220, 220), (46, 140, 90)]):
         fx = x + w * (0.10 + i * 0.30)
         d.line([fx, y + h * 0.18, fx, y + h * 0.55], fill=(200, 200, 200), width=2)
-        d.rectangle([fx, y + h * 0.18, fx + 26, y + h * 0.32], fill=c)
+        d.rectangle([fx, y + h * 0.18, fx + min(26, w * 0.18), y + h * 0.32], fill=c)
 
 
 def pic_parliament(x, y, w, h):
     d.rectangle([x, y, x + w, y + h], fill=(24, 40, 64))
     cx = x + w / 2
     d.rectangle([x + 14, y + h * 0.62, x + w - 14, y + h - 8], fill=(196, 164, 110))
-    d.pieslice([cx - 26, y + h * 0.18, cx + 26, y + h * 0.62], 180, 360, fill=(90, 160, 140))
+    dr = min(26, w * 0.42)
+    d.pieslice([cx - dr, y + h * 0.18, cx + dr, y + h * 0.62], 180, 360, fill=(90, 160, 140))
     d.line([cx, y + h * 0.10, cx, y + h * 0.20], fill=(240, 240, 240), width=2)
     for i in range(5):
         wx = x + 24 + i * ((w - 48) / 4)
         d.rectangle([wx, y + h * 0.70, wx + 8, y + h * 0.88], fill=(255, 220, 130))
-    d.rectangle([x + w * 0.78, y + h * 0.30, x + w * 0.78 + 20, y + h * 0.44], fill=(40, 90, 160))
+    d.rectangle([x + w * 0.66, y + h * 0.30, x + w * 0.66 + min(20, w * 0.2), y + h * 0.44], fill=(40, 90, 160))
 
 
 def pic_rings(x, y, w, h):
@@ -170,9 +173,10 @@ def pic_oil(x, y, w, h):
 
 def pic_missile(x, y, w, h):
     d.rectangle([x, y, x + w, y + h], fill=(36, 36, 52))
+    step = max((w - 20) / 5, 7)
     for i, bh in enumerate([0.35, 0.55, 0.42, 0.62, 0.38]):
-        bx = x + 10 + i * ((w - 20) / 5)
-        d.rectangle([bx, y + h * (1 - bh), bx + (w - 20) / 5 - 6, y + h], fill=(70, 76, 92))
+        bx = x + 10 + i * step
+        d.rectangle([bx, y + h * (1 - bh), bx + step - 3, y + h], fill=(70, 76, 92))
     d.arc([x + w * 0.15, y + h * 0.05, x + w * 0.85, y + h * 0.75], 200, 340, fill=(250, 205, 80), width=3)
     cx, cy = x + w * 0.52, y + h * 0.22
     d.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], fill=(232, 84, 40))
@@ -196,7 +200,7 @@ def pic_boat(x, y, w, h):
     d.polygon([(bx, by), (bx + w * 0.40, by), (bx + w * 0.33, by + h * 0.16), (bx + w * 0.07, by + h * 0.16)], fill=(220, 120, 50))
     for i in range(4):
         d.ellipse([bx + 8 + i * 16, by - 10, bx + 18 + i * 16, by], fill=(240, 238, 230))
-    d.ellipse([x + w * 0.80, y + h * 0.16, x + w * 0.80 + 18, y + h * 0.16 + 18], outline=(240, 120, 60), width=4)
+    d.ellipse([x + w * 0.66, y + h * 0.16, x + w * 0.66 + 14, y + h * 0.16 + 14], outline=(240, 120, 60), width=4)
 
 
 def pic_quake(x, y, w, h):
@@ -229,9 +233,9 @@ d.rectangle([14, 90, 1010, 93], fill=INK)
 # ---------- number strip ----------
 stats = [
     ("10", "killed at a Kunar school"),
+    ("30+", "dead in Myanmar school strike"),
     ("1,246", "drones Moscow claims downed"),
-    ("18–3", "sea court vote, Falklands oil"),
-    ("1,200+", "migrants reach Crete in 2 days"),
+    ("$13.1bn", "record Black Friday online spend"),
 ]
 sx = 14
 for i, (num, lab) in enumerate(stats):
@@ -246,13 +250,13 @@ d.rectangle([14, 152, 1010, 154], fill=INK)
 leads = [
     (1, "blast", "Blast beside Kunar school kills 10",
      "110 wounded as a mining explosives depot blew up by an Asadabad school; most victims children",
-     "AP · Reuters", "CONFIRMED"),
-    (2, "drones", "Moscow claims 1,246 drones downed overnight",
-     "Kyiv says it stopped 141 of 162 Russian drones; 10 dead reported across Ukraine",
-     "AP", "CLAIM"),
-    (3, "ballot", "Taiwan ruling party gains; KMT holds Taipei",
-     "DPP wins at least 9 cities and counties and retakes Taichung; 33 Chinese warplanes circled Friday",
-     "Reuters", "CONFIRMED"),
+     "BBC · NPR", "CONFIRMED"),
+    (2, "blast", "Airstrike on Myanmar school kills at least 30",
+     "Four 500lb bombs hit a school and monastery in Magway during a ceremony, opposition says",
+     "Reuters", "REPORTED"),
+    (3, "drones", "Moscow claims 1,246 drones downed overnight",
+     "Kyiv says it stopped 141 of 162 Russian drones; 462 headed for the capital region",
+     "Reuters", "CLAIM"),
 ]
 lx, ly, lw, lh = 14, 160, 324, 196
 for i, (n, pic, head, fact, src, tg) in enumerate(leads):
@@ -268,25 +272,27 @@ for i, (n, pic, head, fact, src, tg) in enumerate(leads):
 
 # ---------- cards ----------
 cards = [
-    (4, "parliament", "Labor swept out after 12 years", "Jess Wilson to lead Victoria; Carroll loses seat", "AAP · ABC", "CONFIRMED"),
-    (5, "rings", "Wedding strike kills 21 in Moe Bye", "Five children among dead; 35+ wounded", "AFP · Al Jazeera", "REPORTED"),
-    (6, "oil", "Sea court rejects Falklands oil halt bid", "ITLOS 18–3: no jurisdiction; drilling Mar 2027", "UN News", "CONFIRMED"),
-    (7, "missile", "Missile bound for Riyadh shot down", "Houthi cruise missile destroyed, coalition says", "SPA · Reuters", "OFFICIAL"),
-    (8, "rotation", "Netanyahu offers rival first turn as PM", "Eisenkot invited to talks; Lapid: a con", "CNN", "REPORTED"),
-    (9, "ballot", "Algerians elect local councils", "24.2m voters; 21.9% turnout by 4pm", "APS · ANIE", "OFFICIAL"),
-    (10, "boat", "1,200+ migrants reach Crete and Gavdos", "Two bodies found Saturday; 41 rescued", "AP · Reuters", "CONFIRMED"),
-    (11, "quake", "M5.0 quake shakes Los Angeles", "Off Manhattan Beach 17:30 UTC; aftershocks", "USGS · CNN", "CONFIRMED"),
+    (4, "ballot", "DPP gains; KMT holds Taipei", "DPP wins 9+ cities; Taichung retaken", "Guardian", "CONFIRMED"),
+    (5, "parliament", "Labor out after 12 years", "Coalition wins Victoria; Carroll loses seat", "Guardian", "CONFIRMED"),
+    (6, "blast", "Funerals for two MSF guards", "Killed in Israeli strike on Gaza clinic", "AP", "REPORTED"),
+    (7, "missile", "Missile bound for Riyadh shot down", "Houthi missile intercepted, coalition says", "AP", "OFFICIAL"),
+    (8, "ballot", "Black Friday spend hits $13.1bn", "Record US online total, up 11%: Adobe", "Reuters", "CONFIRMED"),
+    (9, "rings", "Africa's first mRNA Ebola trial", "Uganda starts Moderna vaccine study", "Al Jazeera", "CONFIRMED"),
+    (10, "oil", "Sea court rejects oil halt bid", "18–3: sovereignty, outside the treaty", "Reuters", "CONFIRMED"),
+    (11, "boat", "1,000 rescued off Crete in a day", "Two bodies at Gavdos; 41 rescued", "Reuters", "CONFIRMED"),
+    (12, "rotation", "100th Macy's parade marches late", "Storm delayed it two days, a first", "AP", "CONFIRMED"),
+    (13, "drones", "Peru helicopter crash kills eight", "Rescue mission in coca region; pilot lived", "BBC", "REPORTED"),
 ]
-cx0, cy0, cw, ch = 14, 364, 245, 96
+cx0, cy0, cw, ch = 14, 364, 192, 96
 for i, (n, pic, head, fact, src, tg) in enumerate(cards):
-    x = cx0 + (i % 4) * (cw + 8)
-    y = cy0 + (i // 4) * (ch + 8)
+    x = cx0 + (i % 5) * (cw + 8)
+    y = cy0 + (i // 5) * (ch + 8)
     d.rectangle([x, y, x + cw, y + ch], fill=CARD_BG, outline=INK, width=1)
-    PICS[pic](x + 2, y + 2, 62, ch - 4)
-    pin(x + 14, y + 14, n, r=10)
-    ty = text_block(x + 70, y + 5, head, font(SANS_B, 13), cw - 76, INK, leading=15, max_lines=3)
-    ty = text_block(x + 70, ty + 1, fact, font(SANS, 11), cw - 76, (52, 56, 64), leading=13, max_lines=3)
-    d.text((x + 70, y + ch - 17), src, font=font(SANS, 10), fill=GREY)
+    PICS[pic](x + 2, y + 2, 44, ch - 4)
+    pin(x + 13, y + 13, n, r=10)
+    ty = text_block(x + 50, y + 5, head, font(SANS_B, 12), cw - 56, INK, leading=14, max_lines=3)
+    ty = text_block(x + 50, ty + 1, fact, font(SANS, 10), cw - 56, (52, 56, 64), leading=12, max_lines=3)
+    d.text((x + 50, y + ch - 17), src, font=font(SANS, 10), fill=GREY)
     tw = int(d.textlength(tg, font=font(SANS_B, 11))) + 12
     tag(x + cw - tw - 5, y + ch - 22, tg)
 
@@ -312,13 +318,14 @@ def proj(lon, lat):
 
 for blob in blobs:
     d.polygon([proj(lon, lat) for lon, lat in blob], fill=LAND)
-pins = {1: (71.15, 34.87), 2: (37.6, 55.8), 3: (121.0, 23.7), 4: (144.0, -37.0),
-        5: (97.2, 19.8), 6: (-57.8, -51.7), 7: (46.7, 24.7), 8: (34.9, 31.5),
-        9: (3.0, 28.0), 10: (24.8, 35.2), 11: (-118.5, 33.9)}
+pins = {1: (71.15, 34.87), 2: (94.93, 20.15), 3: (30.52, 50.45), 4: (121.56, 25.03),
+        5: (144.96, -37.81), 6: (34.47, 31.5), 7: (46.67, 24.71), 8: (-74.01, 40.71),
+        9: (32.46, 0.05), 10: (-59.0, -51.8), 11: (24.81, 35.24), 12: (-62.0, 33.0),
+        13: (-75.02, -9.19)}
 for n, (lon, lat) in pins.items():
     px, py = proj(lon, lat)
     pin(px, py, n, r=9)
-d.text((mx + 6, my + 5), "Pins 1–11 match the pictured stories", font=font(SANS, 11), fill=GREY)
+d.text((mx + 6, my + 5), "Pins 1–13 match the pictured stories", font=font(SANS, 11), fill=GREY)
 
 tx = 574
 d.rectangle([tx, 572, 1010, 644], fill=CARD_BG, outline=INK, width=1)
@@ -338,7 +345,7 @@ for t, s in timeline:
 d.rectangle([tx, 650, 1010, 722], fill=CARD_BG, outline=INK, width=1)
 d.text((tx + 8, 654), "DATE CHECK — LEFT OUT, WRONG DAY", font=font(SANS_B, 12), fill=RED)
 checks = [
-    ("MSF Gaza strike", "Fri 27 Nov"),
+    ("MSF clinic strike (funerals Sat)", "Fri 27 Nov"),
     ("Indonesia M7.7 quake", "Fri 27 Nov"),
     ("OPEC+ output decision", "Sun 29 Nov"),
     ("SpaceX USSF-380 launch", "Sun 29 Nov"),
@@ -351,36 +358,34 @@ for s, dt in checks:
     ty += 12
 
 # ---------- briefs ----------
-d.text((14, 728), "ALSO ON SATURDAY — 27 MORE STORIES", font=font(SANS_B, 15), fill=TEAL_D)
+d.text((14, 728), "ALSO ON SATURDAY — 25 MORE STORIES", font=font(SANS_B, 15), fill=TEAL_D)
 d.rectangle([14, 748, 1010, 750], fill=INK)
 briefs = [
-    ("AL", "Albania clashes: thousands demand Rama quit; tear gas in Tirana", "Reuters"),
-    ("PE", "El Niño floods: Piura under waist-high water; 400 rescued", "AP"),
-    ("EC", "Ecuador toll 34 dead since August as rivers burst banks", "AP"),
-    ("GB", "Wales thrash Japan 40–10 to close Nations Championship", "Reuters"),
-    ("GB", "All Blacks beat England 26–8 at Twickenham", "The Times"),
-    ("QA", "Russell takes Qatar pole in 1:21.695", "Formula1.com"),
+    ("US", "Storms leave 700,000 homes without power", "BBC"),
+    ("US", "OpenAI counter-sues Apple over trade secrets", "BBC"),
+    ("VE", "Venezuela to repeal law banning opposition figures", "Al Jazeera"),
+    ("MX", "At least 29 killed as landslides hit Mexico", "AP"),
+    ("AR", "Senate bans gambling ads in 72-vote law", "MercoPress"),
+    ("FR", "44,500 march as protest turns fatal in France", "Reuters"),
+    ("AL", "Student-led protest turns violent in Albania", "Reuters"),
+    ("EU", "EU summit ends with no budget deal", "CNBC"),
+    ("GB", "Energy bills to rise 26% in January", "BBC"),
+    ("FR", "S&P cuts France outlook to negative", "France 24"),
+    ("KW", "Iran and Kuwait blame US for drone deaths", "AP"),
+    ("IQ", "Iran urges Iraq to reject US sanctions pressure", "AP"),
+    ("PS", "Eight nations urge Palestinian elections", "Reuters"),
+    ("UG", "Uganda to pull troops from eastern DR Congo", "AfricaNews"),
+    ("NA", "Namibia delays elections to 2028", "Al Jazeera"),
+    ("IN", "Karthigai Deepam under court receivers", "PTI"),
+    ("TH", "Thailand to ban chemical exports for Myanmar mining", "Reuters"),
+    ("JP", "Births rise for first time in 11 years", "Japan Times"),
+    ("GL", "Telescope images black hole jet in detail", "Phys.org"),
+    ("US", "M5.0 quake shakes Los Angeles at 17:30 UTC", "USGS"),
+    ("IL", "Netanyahu offers rival first turn as PM", "CNN"),
+    ("DZ", "Algerians elect local councils; 21.9% turnout", "APS"),
+    ("PE", "El Niño floods: Piura under water; 400 rescued", "AP"),
+    ("GB", "Wales thrash Japan 40–10 in Nations Championship", "Reuters"),
     ("US", "CENTCOM targets vessel breaching Iran blockade", "Reuters"),
-    ("IR", "Tehran says blockade breakout is under way", "Reuters"),
-    ("YE", "Armed men board cargo ship off Balhaf", "UKMTO"),
-    ("US", "Pentagon: systems secure after Cloud One hack reports", "Reuters"),
-    ("UA", "Strike hits Kyiv infrastructure; power cuts feared", "Reuters"),
-    ("UA", "Drone hits hospital vehicle in Zaporizhzhia, two killed", "AP"),
-    ("TW", "DPP and KMT split six largest cities 3–3", "Reuters"),
-    ("AU", "Greens eye eight Victorian seats; One Nation wins one", "AAP"),
-    ("MM", "Rakhine strikes add nine to Myanmar toll", "AFP"),
-    ("ES", "Jodar beats Norrie as Spain reach Davis Cup final", "Reuters"),
-    ("GB", "Rangers beat Falkirk 2–1 with retaken 96th-minute penalty", "Sky Sports"),
-    ("BR", "Lula apologises for calling Cardoso ‘living dead’", "Rio Times"),
-    ("BR", "Brazil extends diesel subsidy for 30 more days", "G1/Globo"),
-    ("NG", "Senator Idiat Adebule dies at 56", "Legit.ng"),
-    ("NZ", "Six rescued after boat sinks off Mount Maunganui", "NZ Police"),
-    ("CO", "Five FARC dissidents captured; drone gear seized", "Infobae"),
-    ("US", "Once-daily cholesterol pill cuts LDL by up to 65%", "ScienceDaily"),
-    ("PS", "One Palestinian killed, five wounded in Gaza", "Anadolu"),
-    ("RU", "Drones set Novoshakhtinsk refinery ablaze, Kyiv says", "Kyiv Post"),
-    ("SD", "Army retakes Samsour in Blue Nile state", "Anadolu"),
-    ("KR", "GS breaks ground on 1.2GW AI data centre in Donghae", "Aju Press"),
 ]
 col_w = 494
 for i, (code, text, src) in enumerate(briefs):
